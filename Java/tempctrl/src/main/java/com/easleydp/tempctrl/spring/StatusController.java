@@ -12,6 +12,8 @@ import java.net.InetAddress;
 import java.net.NetworkInterface;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.Enumeration;
 import java.util.List;
@@ -176,8 +178,8 @@ public class StatusController {
         }
     }
 
-    @JsonPropertyOrder({ "uptime", "clockTrusted", "socTemperature", "cpuTemperature", "clockMHz", "localIP",
-            "publicIP", "macAddress", "wireless" })
+    @JsonPropertyOrder({ "uptime", "clockTrusted", "timeNow", "socTemperature", "cpuTemperature", "clockMHz",
+            "localIP", "publicIP", "macAddress", "wireless" })
     private class PiStats {
         @JsonIgnore
         private final boolean isAdmin; // If false, certain details are not leaked
@@ -185,6 +187,7 @@ public class StatusController {
         private final String uptime; // This is in Linux's `uptime -p` format, e.g. "up 19 hours, 31 minutes"
 
         public final String clockTrusted;
+        public final String timeNow;
 
         @SuppressWarnings("unused")
         public final MemoryStatsFileSystem fileSystem;
@@ -203,12 +206,13 @@ public class StatusController {
         private final String iwConfigStats;
 
         // Handy for testing
-        public PiStats(boolean isAdmin, String uptime, String clockTrusted, MemoryStatsPi memory,
+        public PiStats(boolean isAdmin, String uptime, String clockTrusted, String timeNow, MemoryStatsPi memory,
                 MemoryStatsFileSystem fileSystem, JvmStatus jvm, String socTemperature, String cpuTemperature,
                 String volts, String clock, String iwConfigStats) {
             this.isAdmin = isAdmin;
             this.uptime = uptime;
             this.clockTrusted = clockTrusted;
+            this.timeNow = timeNow;
             this.memory = memory;
             this.fileSystem = fileSystem;
             this.socTemperature = socTemperature;
@@ -224,6 +228,7 @@ public class StatusController {
                     isAdmin,
                     OsCommandExecuter.execute("uptime", "-p"),
                     clockTrustService.isClockTrusted() ? "yes 🙂" : "no 😟",
+                    Instant.now().truncatedTo(ChronoUnit.SECONDS).toString(),
                     new MemoryStatsPi(),
                     new MemoryStatsFileSystem(File.listRoots()[0]),
                     new JvmStatus(),

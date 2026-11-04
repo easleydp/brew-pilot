@@ -8,6 +8,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.Instant;
+
 import javax.servlet.http.Cookie;
 
 import org.junit.jupiter.api.Test;
@@ -64,11 +66,17 @@ class TempctrlApplicationTests {
         }
 
         @Test
-        void statusReportIncludesClockTrustUnderRaspberryPi() {
-                JsonNode status = new ObjectMapper().valueToTree(statusController.buildStatusReportResponse(false));
+        void statusReportIncludesClockTrustAndUtcTimeUnderRaspberryPi() throws Exception {
+                ObjectMapper mapper = new ObjectMapper();
+                String json = mapper.writeValueAsString(statusController.buildStatusReportResponse(false));
+                JsonNode status = mapper.readTree(json);
                 String clockTrusted = status.path("raspberryPi").path("clockTrusted").asText();
+                String timeNow = status.path("raspberryPi").path("timeNow").asText();
 
                 assertTrue(clockTrusted.equals("yes 🙂") || clockTrusted.equals("no 😟"));
+                assertTrue(timeNow.matches("\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z"));
+                assertEquals(Instant.parse(timeNow).toString(), timeNow);
+                assertTrue(json.indexOf("\"clockTrusted\"") < json.indexOf("\"timeNow\""));
         }
 
         @Test

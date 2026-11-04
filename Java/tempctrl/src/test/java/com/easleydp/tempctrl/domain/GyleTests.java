@@ -145,6 +145,40 @@ public class GyleTests {
         assertEquals(2, profileTransitionHours);
     }
 
+    @Test
+    public void shouldBeActiveUntilScheduledEndTime() {
+        long now = startTime.getTime();
+        gyle.setDtStarted(now - 60_000);
+        gyle.setDtEnded(now + 600_000);
+
+        assertTrue(gyle.isActive(new Date(now)));
+        assertFalse(gyle.isActive(new Date(now + 600_000)));
+    }
+
+    @Test
+    public void shouldRemainActiveWithoutScheduledEndTime() {
+        long now = startTime.getTime();
+        gyle.setDtStarted(now - 60_000);
+        gyle.setDtEnded(null);
+
+        assertTrue(gyle.isActive(new Date(now)));
+    }
+
+    @Test
+    public void shouldActivateImmediatelyAndHoldFirstTargetBeforeScheduledStart() {
+        long now = startTime.getTime();
+        gyle.setDtStarted(now + 60_000);
+        gyle.setDtEnded(null);
+
+        assertTrue(gyle.isActive(new Date(now)));
+        assertTrue(gyle.isActive(new Date(now + 60_000)));
+        assertTrue(gyle.isActive(new Date(now + 60_001)));
+
+        ChamberParameters params = gyle.getChamberParameters(new Date(now));
+        assertEquals(gyle.getMode(), params.mode);
+        assertEquals(gyle.getTemperatureProfileDomain().getTargetTempAt(-1), params.tTarget);
+    }
+
     /**
      * Using the ChamberManagerSimulator, drive the application to create a bunch of
      * data log files as if a non-test ChamberManager were being used. We'll check

@@ -9,6 +9,7 @@ import ITemperatureProfile from '../api/ITemperatureProfile';
 import { Mode } from '../api/Mode';
 import NowPattern from '../util/NowPattern';
 import Utils from '../util/Utils';
+import { isGyleActive } from '../util/GyleUtils';
 import axios from 'axios';
 import { Form, Button, Row, Col } from 'react-bootstrap';
 import { useFormik /*, yupToFormErrors */ } from 'formik';
@@ -76,7 +77,7 @@ const GyleManagement = () => {
   };
 
   const onClickCreateNextGyle = () => {
-    if (gyle?.dtStarted && !gyle?.dtEnded) {
+    if (gyle && isGyleActive(gyle)) {
       setErrorMessage('A new gyle cannot be created while this gyle is still active.');
       formik.setSubmitting(true);
       setShowError(true);

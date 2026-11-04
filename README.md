@@ -11,6 +11,8 @@ Each chamber is assumed to have refrigeration but a heater is optional. A chambe
 
 Each _chamber_ may have any number of associated _gyles_ (all but the latest being historical). For a given chamber, the latest gyle is considered _active_ if it has a start time earlier than now AND either no end time or an end time later than now. A beer fridge typically has only one gyle, with a flat temperature profile, and always active (no end time).
 
+Note: The frontend code currently assumes one fermenter and one beer fridge, and the Arduino code currently assumes no more than two chambers. Throughout the stack, though, the software lends itself to straightforward adaptation to support other setups.
+
 The management interface supports:
 
 - Guest and Admin login
@@ -24,7 +26,7 @@ Synthesised temperature targets cut the corners around profile waypoints, rather
 
 ![Example of a synthesised temperature profile cutting the corner at a waypoint](README.resources/curved-profile-example.svg)
 
-The frontend code currently assumes one fermenter and one beer fridge, and the Arduino code currently assumes no more than two chambers. Throughout the stack, though, the software lends itself to straightforward adaptation to support other setups.
+A gyle with a specified start time becomes active immediately, even if that time is in the future. Until the scheduled start, the chamber is held at the first temperature in the profile; the profile then progresses from that start time. After the profile completes, the chamber is held at its final temperature until the optional end time, when it is deactivated. A gyle without a start time is inactive.
 
 ## Key components
 
@@ -34,7 +36,7 @@ The frontend code currently assumes one fermenter and one beer fridge, and the A
 
 In addition the RPi uses a Linux OS, a Java VM and a webserver such as nginx (sample nginx config files are provided).
 
-[//]: # "Note there is no database server. Rather, the last few minutes worth of readings are held in memory by the Java app before being dumped to disk (as a series of JSON files). When the frontend requests data for plotting charts, the Java app simply returns the names of the relevant JSON files (alongside any _latest readings_ from memory); the frontend then requests the data files (directly from the web server, without the Java app being further involved). The JSON files are aggregated once in a while so the frontend never has to request too many."
+Note there is no database server. Rather, the last few minutes worth of readings are held in memory by the Java app before being dumped to disk (as a series of NDJSON files). When the frontend requests data for plotting charts, the Java app simply returns the names of the relevant NDJSON files (alongside any _latest readings_ from memory); the frontend then requests the data files (directly from the web server, without the Java app being further involved). Older NDJSON files are aggregated once in a while so the frontend never has to request too many.
 
 The only RPi model to have been proven is the "Pi 4 Model B" (the 4GB RAM version though 2GB would be ample). "Pi 3 Model B" should be fine, though 1GB RAM might be a bit tight.
 <br>![RAM usage](README.resources/ram-usage.png)

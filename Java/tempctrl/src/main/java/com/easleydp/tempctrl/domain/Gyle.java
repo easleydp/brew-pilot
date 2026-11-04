@@ -133,7 +133,15 @@ public class Gyle extends GyleDto {
 
     @JsonIgnore
     public boolean isActive() {
-        return getDtStarted() != null && getDtEnded() == null;
+        return isActive(new Date());
+    }
+
+    @JsonIgnore
+    public boolean isActive(Date timeNow) {
+        Long dtStarted = getDtStarted();
+        Long dtEnded = getDtEnded();
+        long timeNowMs = timeNow.getTime();
+        return dtStarted != null && (dtEnded == null || dtEnded > timeNowMs);
     }
 
     public ChamberParameters getChamberParameters(Date timeNow) {
@@ -143,7 +151,7 @@ public class Gyle extends GyleDto {
         logger.debug("millisSinceStart: {} (timeNowMs={}, dtStarted={})", millisSinceStart, timeNowMs, dtStarted);
         TemperatureProfile tp = getTemperatureProfileDomain();
         int gyleAgeHours = (int) (millisSinceStart / 1000L / 60 / 60);
-        Mode mode = isActive() ? getMode() : Mode.MONITOR_ONLY;
+        Mode mode = isActive(timeNow) ? getMode() : Mode.MONITOR_ONLY;
         int tTarget = mode == Mode.HOLD && gettHold() != null ? gettHold()
                 : tp.getTargetTempAt(millisSinceStart);
         int tTargetNext = mode != Mode.HOLD && mode != Mode.MONITOR_ONLY
@@ -312,7 +320,7 @@ public class Gyle extends GyleDto {
      *         null until that condition has changed.
      */
     public LeftSwitchedOffDetectionAction checkLeftSwitchedOff(Date timeNow) {
-        Assert.state(isActive(), "checkLeftSwitchedOff() should only be called on active gyle");
+        Assert.state(isActive(timeNow), "checkLeftSwitchedOff() should only be called on active gyle");
         if (latestChamberReadings == null) {
             logger.info("checkLeftSwitchedOff() called but latestChamberReadings is still null");
             return null;

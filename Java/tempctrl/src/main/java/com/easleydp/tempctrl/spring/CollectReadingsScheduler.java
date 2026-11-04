@@ -85,7 +85,7 @@ public class CollectReadingsScheduler {
             logger.debug("Slurping log messages AFTER COLLECTING readings for chamber {}", chamberId);
             chamberManager.slurpLogMessages();
 
-            if (lg != null && lg.isActive()) {
+            if (lg != null && lg.isActive(timeNow)) {
                 lg.logLatestReadings(latestReadings, timeNow);
             }
         } catch (Exception e) {

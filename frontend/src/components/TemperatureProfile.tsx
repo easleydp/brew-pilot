@@ -8,6 +8,7 @@ import { useParams } from 'react-router-dom';
 import IGyle from '../api/IGyle';
 import ITemperatureProfile from '../api/ITemperatureProfile';
 import Utils from '../util/Utils';
+import { isGyleActive } from '../util/GyleUtils';
 import axios from 'axios';
 import { Button } from 'react-bootstrap';
 import Toast from 'react-bootstrap/Toast';
@@ -519,11 +520,11 @@ const TemperatureProfile = ({ chamberSummaries }: TemperatureProfileProps) => {
         setLoading(false);
         gyleRef.current = gyle;
         backedUpProfileRef.current = gyle.temperatureProfile!;
-        // If the gyle is active (i.e. has dtStarted < now but no dtEnded) then pass the
-        // start time to buildChart so it may plot a "Now" indicator line.
+        // If the gyle is active, pass the start time to buildChart so it may plot a "Now" indicator line.
         const now = Date.now();
-        const dtStarted = !gyle.dtEnded ? gyle.dtStarted : undefined;
-        startTimeOffsetRef.current = dtStarted && dtStarted < now ? now - dtStarted : undefined;
+        const dtStarted = gyle.dtStarted;
+        startTimeOffsetRef.current =
+          dtStarted != null && isGyleActive(gyle, now) ? now - dtStarted : undefined;
         chartRef.current = buildChart(backedUpProfileRef.current, startTimeOffsetRef.current);
       });
     }

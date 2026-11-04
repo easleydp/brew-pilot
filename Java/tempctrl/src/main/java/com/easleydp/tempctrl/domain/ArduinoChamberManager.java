@@ -117,7 +117,7 @@ public class ArduinoChamberManager implements ChamberManager {
         }
 
         Gyle latestGyle = chamberRepository.getChamberById(chamberId).getLatestGyle();
-        if (latestGyle != null && latestGyle.isActive()) {
+        if (latestGyle != null && latestGyle.isActive(timeNow)) {
             // Check consistency of params
             ChamberParameters params = latestGyle.getChamberParameters(timeNow);
 

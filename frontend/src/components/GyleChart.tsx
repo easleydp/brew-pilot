@@ -663,7 +663,8 @@ const GyleChart = () => {
           },
 
           title: {
-            text: chamberName + ' temperature log' + (gyleDetails.dtEnded ? ' (inactive)' : ''),
+            text: chamberName + ' temperature log' +
+              (gyleDetails.dtEnded != null && gyleDetails.dtEnded <= Date.now() ? ' (inactive)' : ''),
           },
 
           tooltip: {
@@ -943,7 +944,8 @@ const GyleChart = () => {
   }, [dispatch, history, chamberId, isAuth, addBunchOfReadings, location.pathname, restoreUtcMillisPrecision]);
 
   useInterval(() => {
-    if (!getGyleDetails().dtEnded) {
+    const dtEnded = getGyleDetails().dtEnded;
+    if (dtEnded == null || dtEnded > Date.now()) {
       addLatestReadings();
     }
   }, readingsPeriodMillisRef.current);

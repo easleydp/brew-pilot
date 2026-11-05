@@ -531,7 +531,24 @@ const TemperatureProfile = ({ chamberSummaries }: TemperatureProfileProps) => {
   }, [dispatch, history, isAuth, chamberId, location.pathname]); // chamberSummaries deliberately not included
 
   const handleReset = () => {
-    chartRef.current = buildChart(backedUpProfileRef.current!, startTimeOffsetRef.current);
+    const chart = chartRef.current!;
+    const profileSeries = chart.get('tProfile') as Series;
+    const xAxis = chart.xAxis[0];
+    const yAxis = chart.yAxis[0];
+    const xExtremes = xAxis.getExtremes();
+    const yExtremes = yAxis.getExtremes();
+    const hourMs = 1000 * 60 * 60;
+
+    profileSeries.setData(
+      backedUpProfileRef.current!.points.map((point) => [
+        point.hoursSinceStart * hourMs,
+        point.targetTemp / 10,
+      ]),
+      false
+    );
+    xAxis.setExtremes(xExtremes.min, xExtremes.max, false, false);
+    yAxis.setExtremes(yExtremes.min, yExtremes.max, false, false);
+    chart.redraw();
   };
 
   const handleSave = async () => {

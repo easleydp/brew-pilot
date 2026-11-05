@@ -81,7 +81,6 @@ public class DummyChamberManager implements ChamberManager {
 
     @Override
     public void slurpLogMessages() {
-        // TODO Auto-generated method stub
-
+        // Auto-generated method stub
     }
 }

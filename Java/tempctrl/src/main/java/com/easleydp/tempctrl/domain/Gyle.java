@@ -753,41 +753,6 @@ public class Gyle extends GyleDto {
             return 0;
         }
 
-        // TODO: Delete this commented-out code after Jun 2024:
-        // @formatter:off
-        // /**
-        //  * As `getFridgeOnTimeMins()` but for heater.
-        //  *
-        //  * @param heaterThresholdPercent
-        //  *                               Anything below the threshold is ignored (as if
-        //  *                               OFF).
-        //  *
-        //  * @return 0 if the heater is not currently ON and >= `threshold` (according
-        //  *         to
-        //  *         the latest record), otherwise a value of at least 1 minute.
-        //  */
-        // public synchronized int getHeaterOnTimeMins(int heaterThresholdPercent) {
-        //     if (!fifo.isEmpty()) {
-        //         final int size = fifo.size();
-        //         ChamberReadings lastRecord = fifo.get(size - 1);
-        //         if (lastRecord.getHeaterOutput() >= heaterThresholdPercent) {
-        //             ListIterator<ChamberReadings> li = fifo.listIterator(size); // Start just after the last element.
-        //             ChamberReadings record = null;
-        //             while (li.hasPrevious()) {
-        //                 record = li.previous();
-        //                 if (record.getHeaterOutput() < heaterThresholdPercent)
-        //                     break;
-        //             }
-        //             Assert.state(record != null, "readings should not be null"); // ... given the checks we made above
-        //             return minutesDifferenceAtLeastOne(lastRecord, record);
-        //         }
-        //     } else {
-        //         logger.debug("FIFO is empty");
-        //     }
-        //     return 0;
-        // }
-        // @formatter:on
-
         /**
          * If the latest record indicates that the heater is ON AND the beer is COLD
          * then returns the number of minutes this has been the case (at least 1).

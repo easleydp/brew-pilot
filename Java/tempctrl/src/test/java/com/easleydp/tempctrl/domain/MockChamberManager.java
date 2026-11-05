@@ -21,7 +21,7 @@ public class MockChamberManager implements ChamberManager {
      * When the temperatureProfile should be considered to have started.
      *
      * @param startTime
-     *            Some point in time >= startTime
+     *                  Some point in time >= startTime
      */
     public MockChamberManager(Date startTime, TemperatureProfile temperatureProfile, Readings readings) {
         this.startTime = startTime;
@@ -123,8 +123,7 @@ public class MockChamberManager implements ChamberManager {
 
     @Override
     public void slurpLogMessages() {
-        // TODO Auto-generated method stub
-
+        // Auto-generated method stub
     }
 
 }

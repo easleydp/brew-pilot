@@ -128,27 +128,6 @@ const GyleChart = () => {
   }, []);
 
 
-  // TODO: Remove this debug code:
-  const debugCheckSeriesXOrder = (
-    series: SeriesContinuous | SeriesDiscontinuous,
-    seriesName: string
-  ) => {
-    let prevX: number = -1;
-    let prevY: number | null = -1;
-    series.xData.forEach((x, i) => {
-      let y = series.yData[i];
-      if (x < prevX) {
-        console.error(
-          `!!! ${seriesName}, i-1=${i - 1}:[${prevX / 30000}, ${y}], i=${i}:[${
-            x / 30000
-          }, ${prevY}]`
-        );
-      }
-      prevX = x;
-      prevY = y;
-    });
-  };
-
   const maybeAddTemperaturePoint = (
     dt: number,
     value: number | undefined,
@@ -321,14 +300,6 @@ const GyleChart = () => {
           `Removing ${spikes.length} rogue sensor reading spike(s) (consisting ${pointCount} points) from ${seriesName}`
         );
         spikes.forEach((spike) => {
-          //TODO: Delete:
-          // if (seriesName === 'tExternalSeries') {
-          //   const tempSummary = spike.reduce<string>((str, iPoint) => {
-          //     str += ', ' + series.yData[iPoint];
-          //     return str;
-          //   }, '');
-          //   console.log('tempSummary for spike:', tempSummary);
-          // }
           spike.forEach((iPoint) => {
             series.removePoint(iPoint, false);
           });
@@ -421,24 +392,11 @@ const GyleChart = () => {
       maybeBackfillAFinalPoint(dt, fridgeSeries);
       heaterSeries && maybeBackfillAFinalPoint(dt, heaterSeries);
 
-      // TODO: Remove this debug code:
-      debugCheckSeriesXOrder(tTargetSeries, 'tTargetSeries');
-      debugCheckSeriesXOrder(tBeerSeries, 'tBeerSeries');
-      debugCheckSeriesXOrder(tExternalSeries, 'tExternalSeries');
-      debugCheckSeriesXOrder(tChamberSeries, 'tChamberSeries');
-      debugCheckSeriesXOrder(fridgeSeries, 'fridgeSeries');
-      heaterSeries && debugCheckSeriesXOrder(heaterSeries, 'heaterSeries');
-
       // Too expensive to repeat spike detection across the whole of each series for every minor update.
       if (initialLoad) {
         removeRogueTemperatureSpikes(tBeerSeries, 'tBeerSeries');
         removeRogueTemperatureSpikes(tExternalSeries, 'tExternalSeries');
         removeRogueTemperatureSpikes(tChamberSeries, 'tChamberSeries');
-
-        // TODO: Remove this debug code:
-        debugCheckSeriesXOrder(tBeerSeries, 'tBeerSeries');
-        debugCheckSeriesXOrder(tExternalSeries, 'tExternalSeries');
-        debugCheckSeriesXOrder(tChamberSeries, 'tChamberSeries');
       }
 
       chart.redraw();
@@ -695,15 +653,6 @@ const GyleChart = () => {
                     Math.round(p.y * 10) / 10
                   }&deg;C</strong>`;
                 }
-
-                // TODO - analyse how this used to work in the js version. In this ts version there
-                // are two issues (the first being easy to deal with): (1) this.points may be
-                // undefined; (2) Point has no `index` property.
-                //   const i = this.points[0].point.index;
-                //   if (i === 0) {
-                //     return `Started at ${friendlyTemp}`;
-                //   }
-
                 return friendlyValue;
               });
 
@@ -920,17 +869,6 @@ const GyleChart = () => {
           if (cancelled || !aggregatedReadings) {
             return;
           }
-          // TODO: Remove this debug output after Jun 2021. Hoping by then to have got to the bottom of this:
-          //   Error: Reading at 1610248020000 is not later than our the oldest reading we already have (1611499230000).
-          //   .
-          //   1610248020000 = 53674934 found in first record of oldest ndson file (3-53674934-53680932)
-          //   1611499230000 = 53716641 found in 'recent readings'
-          //   .
-          //   Found nowhere else.
-          //   Over 14 days between these two! They look legit, just wrong order, as if the aggregated readings hadn't been pushed last.
-          //   But why the 53716641 recent readings when this wasn't first or last recent readings rec?
-          console.debug('aggregatedReadings', aggregatedReadings);
-
           addBunchOfReadings(aggregatedReadings, true);
           getCurrentChart().hideLoading();
         });

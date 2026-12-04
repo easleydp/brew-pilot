@@ -701,6 +701,25 @@ const GyleChart = () => {
 
           xAxis: {
             ordinal: false,
+            plotLines:
+              dtStarted != null
+                ? [
+                    {
+                      color: '#eaa',
+                      dashStyle: 'Dash',
+                      zIndex: 6,
+                      width: 2,
+                      value: dtStarted,
+                      label: {
+                        text: 'Start',
+                        rotation: 0,
+                        x: -12,
+                        y: -3,
+                        style: { color: '#c00' },
+                      },
+                    },
+                  ]
+                : undefined,
             // labels: {
             //   formatter: function() {
             //     return formatTimeAsHtml(this.value);

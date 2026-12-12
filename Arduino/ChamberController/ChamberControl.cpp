@@ -212,7 +212,7 @@ void controlChamber(ChamberData& cd) {
     float pidOutput = params.Kp * tError + params.Ki * cd.mParams.integral + params.Kd * (tError - cd.priorError);
     // PID output range check
     if (pidOutput < 0.0) {  // Oddly, heatPidWise is true but PID output is -ve. Can happen though, most commonly due to integral being -ve.
-      logMsg(LOG_WARN, "PID", '!', chamberId, pidOutput /* float */);
+      logMsg(LOG_DEBUG, "PID", '!', chamberId, pidOutput /* float */);
       hSetting = 0;
     } else if (pidOutput > 100.0) {
       // This isn't unusual if there's no heater since the beer may get significantly cooler than the target.
